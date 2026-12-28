@@ -4,20 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Égua do Reboque | Guincho 24 horas em Belém</title>
-<meta name="claude:search" content="Site de uma empresa de guincho e reboque de carros e motos em Belém do Pará, com atendimento 24 horas. O visitante liga, chama no WhatsApp ou preenche um pedido que vira mensagem pronta. Visual em vermelho, azul-marinho e branco, inspirado na bandeira do Pará, com fotos do equipamento. Também: auto socorro, landing page.">
 
 <!-- SEO: edite à mão se mudar os dados -->
-<meta name="description" content="Guincho e reboque de carros e motos 24 horas em Belém, Ananindeua, Marituba e Icoaraci. Peça agora ou agende pelo WhatsApp (91) 98701-5176.">
+<meta name="description" content="Guincho 24 horas para carros, motos, SUVs, picapes e vans em Belém e em todo o Pará. Também bateria, pneu, pane seca e chaveiro. Peça agora ou agende pelo WhatsApp (91) 98701-5176.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Égua do Reboque: guincho 24 horas em Belém">
-<meta property="og:description" content="Carros e motos. Belém, Ananindeua, Marituba e Icoaraci. (91) 98701-5176.">
+<meta property="og:description" content="Carros, motos, SUVs, picapes e vans. Belém e todo o Pará. (91) 98701-5176.">
 <meta property="og:image" content="assets/og-image.jpg"><!-- com domínio: trocar pela URL completa -->
 <!-- <link rel="canonical" href="https://SEU-DOMINIO.com.br/"> -->
 <meta name="theme-color" content="#14307a">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"AutomotiveBusiness","name":"Égua do Reboque","description":"Guincho e reboque de carros e motos 24 horas em Belém e região.","telephone":"+55 91 98701-5176","email":"eguadoreboque02@gmail.com","areaServed":["Belém","Ananindeua","Marituba","Icoaraci"],"address":{"@type":"PostalAddress","addressLocality":"Belém","addressRegion":"PA","addressCountry":"BR"},"openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.instagram.com/eguadoreboque","https://www.facebook.com/eguadoreboque"]}
+{"@context":"https://schema.org","@type":"AutomotiveBusiness","name":"Égua do Reboque","description":"Guincho e reboque de carros e motos 24 horas em Belém e em todo o Pará, com socorro no local.","telephone":"+55 91 98701-5176","email":"eguadoreboque02@gmail.com","areaServed":["Belém","Ananindeua","Marituba","Icoaraci","Pará"],"address":{"@type":"PostalAddress","addressLocality":"Belém","addressRegion":"PA","addressCountry":"BR"},"openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.instagram.com/eguadoreboque","https://www.facebook.com/eguadoreboque"]}
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,7 +122,7 @@ h1{font-size:clamp(46px,6.200vw,80px);line-height:.92;color:#fff}
   <div class="wrap">
     <div class="txt">
       <h1>Égua, quebrou? A&nbsp;gente busca.</h1>
-      <p>Guincho 24 horas para carros e motos em Belém e região. Levamos até a oficina, a sua casa ou o endereço que você indicar.</p>
+      <p>Guincho 24 horas para carros e motos em Belém e em todo o Pará. Levamos até a oficina, a sua casa ou o endereço que você indicar.</p>
       <div class="acts">
         <a class="btn wa" data-tel-btn href="tel:+5591987015176"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>Ligar (91) 98701-5176</span></a>
         <a class="btn" data-wa href="https://wa.me/5591987015176"><svg aria-hidden="true"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
@@ -189,10 +188,13 @@ textarea{min-height:84px;resize:vertical}
         <div><label for="situacao">Situação</label>
           <select id="situacao">
             <option>Não liga</option><option>Liga, mas não anda</option><option>Bateu ou está avariado</option><option>Roda ou direção travada</option><option>Funciona, só preciso transportar</option>
+            <optgroup label="Resolver no local">
+              <option data-local>Bateria descarregada</option><option data-local>Pneu furado</option><option data-local>Acabou o combustível</option><option data-local>Problema com a chave</option>
+            </optgroup>
           </select></div>
         <div class="full"><label for="origem">Onde o veículo está</label><input type="text" id="origem" autocomplete="street-address" aria-describedby="e-origem"><p class="msg" id="e-origem"></p>
           <button type="button" id="gps" hidden>Usar minha localização atual</button></div>
-        <div class="full"><label for="destino">Para onde vai</label><input type="text" id="destino" autocomplete="off" aria-describedby="e-destino"><p class="msg" id="e-destino"></p></div>
+        <div class="full" id="c-destino"><label for="destino">Para onde vai</label><input type="text" id="destino" autocomplete="off" aria-describedby="e-destino"><p class="msg" id="e-destino"></p></div>
         <div class="full"><label for="nome">Seu nome</label><input type="text" id="nome" autocomplete="name" aria-describedby="e-nome"><p class="msg" id="e-nome"></p></div>
         <div class="full"><label for="obs">Observações (opcional)</label><textarea id="obs"></textarea></div>
       </form>
@@ -220,10 +222,11 @@ textarea{min-height:84px;resize:vertical}
   <div class="wrap">
     <h2>O que fazemos</h2>
     <ul class="rows">
-      <li><h3>Reboque de carros</h3><p>Retirada do carro na rua, em casa, no trabalho ou no estacionamento, com entrega no endereço combinado.</p><a href="#pedido" data-tipo="carro">Pedir para carro</a></li>
+      <li><h3>Reboque de carros</h3><p>Também SUVs, picapes e vans. Retirada na rua, em casa, no trabalho ou no estacionamento, com entrega no endereço combinado.</p><a href="#pedido" data-tipo="carro">Pedir para carro</a></li>
       <li><h3>Reboque de motos</h3><p>Transporte da moto até a oficina, a concessionária ou a sua casa, sem precisar rodar com ela.</p><a href="#pedido" data-tipo="moto">Pedir para moto</a></li>
       <li><h3>Remoção por pane ou avaria</h3><p>Para o veículo que não liga, não anda ou bateu. Conte na mensagem como ele está para combinarmos o embarque.</p><a href="#pedido" data-sit="Bateu ou está avariado">Pedir remoção</a></li>
       <li><h3>Transporte com hora marcada</h3><p>Mudança de garagem, ida à oficina, compra ou venda de veículo. Você escolhe o dia e o horário.</p><a href="#pedido" data-agendar>Agendar transporte</a></li>
+      <li><h3>Socorro no local</h3><p>Carga de bateria, troca de pneu, pane seca e chaveiro. Vamos até onde o veículo está.</p><a href="#pedido" data-sit="Bateria descarregada">Pedir socorro</a></li>
     </ul>
   </div>
 </section>
@@ -272,7 +275,7 @@ textarea{min-height:84px;resize:vertical}
     <div>
       <h2>Onde atendemos</h2>
       <ul class="cid"><li><svg aria-hidden="true"><use href="#i-star"/></svg>Belém</li><li><svg aria-hidden="true"><use href="#i-star"/></svg>Ananindeua</li><li><svg aria-hidden="true"><use href="#i-star"/></svg>Marituba</li><li><svg aria-hidden="true"><use href="#i-star"/></svg>Icoaraci</li></ul>
-      <p>Precisa buscar ou entregar fora dessas localidades? Mande a origem e o destino pelo WhatsApp para consultarmos a rota.</p>
+      <p><b>E em todo o Pará</b>, principalmente nas regiões norte e nordeste do estado. Para outras cidades, mande a origem e o destino pelo WhatsApp para combinarmos a rota.</p>
     </div>
     <div>
       <h2>Enquanto o guincho não chega</h2>
@@ -305,6 +308,8 @@ textarea{min-height:84px;resize:vertical}
     <div>
       <details open><summary>Quanto custa o guincho?</summary><p>O valor depende da distância entre a origem e o destino, do veículo e da situação em que ele está. Com esses dados, passamos o orçamento pelo WhatsApp antes de você confirmar.</p></details>
       <details><summary>Vocês atendem de madrugada e no fim de semana?</summary><p>Sim, o atendimento é 24 horas. Em caso de urgência, ligar costuma ser mais rápido do que mandar mensagem.</p></details>
+      <details><summary>Vocês levam SUV, picape e van?</summary><p>Sim. Informe o modelo no pedido e avise se o veículo está carregado, para prepararmos o embarque.</p></details>
+      <details><summary>Vocês resolvem no local, sem rebocar?</summary><p>Sim. Fazemos carga de bateria, troca de pneu, atendimento de pane seca e serviço de chaveiro. No pedido, escolha a opção em “Situação”.</p></details>
       <details><summary>Posso deixar o guincho agendado?</summary><p>Pode. No pedido, escolha “Agendar” e informe o dia e o horário. Confirmamos pelo WhatsApp.</p></details>
       <details><summary>E se o carro não liga ou está com a roda travada?</summary><p>Avise na mensagem se o veículo liga, se as rodas giram e se a direção está livre. Isso define como será o embarque.</p></details>
       <details id="faq-pag" hidden><summary>Quais são as formas de pagamento?</summary><p data-cfg="pagamento"></p></details>
@@ -357,7 +362,7 @@ footer{position:relative;overflow:hidden;background:var(--navy);color:#fff;paddi
       <img src="assets/logo.png" width="900" height="900" alt="" loading="lazy">
       <div>
         <p class="nm">Égua do Reboque</p>
-        <p>Guincho 24 horas em Belém e região</p>
+        <p>Guincho 24 horas em Belém e em todo o Pará</p>
         <ul>
           <li><a href="tel:+5591987015176" data-tel-btn><svg aria-hidden="true"><use href="#i-tel"/></svg><b data-cfg="telefone">(91) 98701-5176</b></a></li>
           <li><a target="_blank" rel="noopener" href="https://www.instagram.com/eguadoreboque"><svg aria-hidden="true"><use href="#i-ig"/></svg>@eguadoreboque</a></li>
@@ -387,7 +392,7 @@ const CONFIG = {
   mensagem: "Olá! Preciso de um guincho.",  // texto dos botões de WhatsApp
   cnpj: "",
   endereco: "",
-  pagamento: ""                         // ex.: "Pix, dinheiro e cartão."
+  pagamento: "Aceitamos todas as formas de pagamento: Pix, dinheiro, cartão de débito e cartão de crédito."
 };
 /* ====================================================== */
 
@@ -412,20 +417,21 @@ addEventListener("keydown", e => { if (e.key === "Escape") abre(false); });
 /* Pedido de reboque */
 const form = $("form"), campos = ["data","hora","modelo","situacao","origem","destino","nome","obs"];
 const val = id => $(id).value.trim(), agendar = () => $("q-agendar").checked;
+const noLocal = () => "local" in $("situacao").selectedOptions[0].dataset; // socorro no local não tem destino
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 $("data").min = hoje();
 
 const texto = () => {
-  const L = ["Olá! Preciso de um guincho."], add = (r, v) => v && L.push(`${r}: ${v}`);
+  const L = [noLocal() ? "Olá! Preciso de socorro no local." : "Olá! Preciso de um guincho."], add = (r, v) => v && L.push(`${r}: ${v}`);
   L.push("");
   add("Quando", agendar() ? [val("data").split("-").reverse().join("/"), val("hora")].filter(Boolean).join(" às ") || "agendar" : "agora");
   add("Veículo", ($("t-moto").checked ? "Moto" : "Carro") + (val("modelo") ? `, ${val("modelo")}` : ""));
   add("Situação", $("situacao").value);
-  add("Está em", val("origem")); add("Vai para", val("destino")); add("Nome", val("nome")); add("Obs.", val("obs"));
+  add("Está em", val("origem")); if (!noLocal()) add("Vai para", val("destino")); add("Nome", val("nome")); add("Obs.", val("obs"));
   return L.join("\n");
 };
 const guarda = () => { try { sessionStorage.setItem("pedido", JSON.stringify({ q: agendar(), m: $("t-moto").checked, c: campos.map(i => $(i).value) })); } catch {} };
-const pinta = () => { all(".ag").forEach(e => e.hidden = !agendar()); $("previa").textContent = texto(); };
+const pinta = () => { all(".ag").forEach(e => e.hidden = !agendar()); $("c-destino").hidden = noLocal(); $("previa").textContent = texto(); };
 const mudou = () => { pinta(); guarda(); $("feito").hidden = true; };
 const erro = (id, t) => { $("e-" + id).textContent = t; $(id).setAttribute("aria-invalid", !!t); };
 
@@ -439,7 +445,7 @@ form.addEventListener("submit", e => {
   const r = { modelo: "Informe o modelo do veículo.", origem: "Informe onde o veículo está.", destino: "Informe para onde ele vai.", nome: "Informe seu nome.", data: "Escolha o dia.", hora: "Escolha o horário." };
   let primeiro;
   for (const id of ["data","hora","modelo","origem","destino","nome"]) {
-    let t = (id === "data" || id === "hora") && !agendar() ? "" : val(id) ? "" : r[id];
+    let t = (id === "data" || id === "hora") && !agendar() || id === "destino" && noLocal() ? "" : val(id) ? "" : r[id];
     if (id === "data" && agendar() && val("data") && val("data") < hoje()) t = "Escolha hoje ou um dia futuro.";
     if (id === "hora" && agendar() && val("hora") && val("data") === hoje() && val("hora") < new Date().toTimeString().slice(0,5)) t = "Esse horário já passou.";
     erro(id, t); if (t && !primeiro) primeiro = $(id);
