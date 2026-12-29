@@ -157,6 +157,19 @@ textarea{min-height:84px;resize:vertical}
 .seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:-5px}
 #gps{margin-top:8px;padding:8px 0 4px;min-height:44px;background:none;border:0;font:600 16px/1.3 var(--txt);color:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 [hidden]{display:none!important}
+/* Lista pesquisável (marca e modelo) */
+.cb{position:relative}
+.cb input{padding-right:44px;text-overflow:ellipsis}
+.cb::after{content:"";position:absolute;right:18px;top:19px;width:9px;height:9px;border:solid var(--navy);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.cb input:disabled{background:#e6e9f0;color:var(--mute);-webkit-text-fill-color:var(--mute);opacity:1;cursor:not-allowed}
+.cb input::placeholder{color:var(--mute);opacity:1}
+.cb ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:min(290px,45vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--field);border-radius:8px;box-shadow:0 10px 24px #141a2e33}
+.cb li{list-style:none;display:flex;align-items:center;min-height:48px;padding:8px 14px;font-size:17px;line-height:1.3;cursor:pointer}
+.cb li+li{border-top:1px solid var(--line)}
+.cb li:hover{background:var(--soft)}
+.cb li[aria-selected=true]{font-weight:600;color:var(--navy)}
+.cb li.on{background:var(--navy);color:#fff}
+.cb li.nada{color:var(--mute);cursor:default;background:#fff}
 .ficha{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;position:sticky;top:104px}
 .ficha pre{margin:12px 0 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.55 var(--txt)}
 .ficha .btn{width:100%}
@@ -186,17 +199,26 @@ textarea{min-height:84px;resize:vertical}
         </fieldset>
         <div class="ag" hidden><label for="data">Dia</label><input type="date" id="data" aria-describedby="e-data"><p class="msg" id="e-data"></p></div>
         <div class="ag" hidden><label for="hora">Horário</label><input type="time" id="hora" aria-describedby="e-hora"><p class="msg" id="e-hora"></p></div>
-        <div><label for="modelo">Modelo do veículo</label><input type="text" id="modelo" autocomplete="off" aria-describedby="e-modelo"><p class="msg" id="e-modelo"></p></div>
+        <div><label for="marca" id="l-marca">Marca</label>
+          <div class="cb"><input type="text" id="marca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ls-marca" aria-describedby="e-marca" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Digite ou escolha"><ul id="ls-marca" role="listbox" aria-labelledby="l-marca" hidden></ul></div>
+          <p class="msg" id="e-marca"></p></div>
+        <div id="c-modelo"><label for="modelo" id="l-modelo">Modelo</label>
+          <div class="cb"><input type="text" id="modelo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ls-modelo" aria-describedby="e-modelo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" disabled><ul id="ls-modelo" role="listbox" aria-labelledby="l-modelo" hidden></ul></div>
+          <p class="msg" id="e-modelo"></p></div>
+        <div class="full" id="c-livre" hidden><label for="livre" id="l-livre">Qual é o modelo?</label><input type="text" id="livre" maxlength="60" autocomplete="off" aria-describedby="e-livre"><p class="msg" id="e-livre"></p></div>
+        <div><label for="ano">Ano (opcional)</label><input type="text" id="ano" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ex.: 2020" aria-describedby="e-ano"><p class="msg" id="e-ano"></p></div>
         <div><label for="situacao">Situação</label>
           <select id="situacao">
             <option>Não liga</option><option>Liga, mas não anda</option><option>Bateu ou está avariado</option><option>Roda ou direção travada</option><option>Funciona, só preciso transportar</option>
             <optgroup label="Resolver no local">
               <option data-local>Bateria descarregada</option><option data-local>Pneu furado</option><option data-local>Acabou o combustível</option><option data-local>Problema com a chave</option>
             </optgroup>
+            <option data-outro>Outro problema</option>
           </select></div>
+        <div class="full" id="c-problema" hidden><label for="problema">Qual é o problema?</label><textarea id="problema" maxlength="300" placeholder="Conte o que aconteceu com o veículo" aria-describedby="e-problema"></textarea><p class="msg" id="e-problema"></p></div>
         <div class="full"><label for="origem">Onde o veículo está</label><input type="text" id="origem" autocomplete="street-address" aria-describedby="e-origem"><p class="msg" id="e-origem"></p>
           <button type="button" id="gps" hidden>Usar minha localização atual</button></div>
-        <div class="full" id="c-destino"><label for="destino">Para onde vai</label><input type="text" id="destino" autocomplete="off" aria-describedby="e-destino"><p class="msg" id="e-destino"></p></div>
+        <div class="full" id="c-destino"><label for="destino" id="l-destino">Para onde vai</label><input type="text" id="destino" autocomplete="off" aria-describedby="e-destino"><p class="msg" id="e-destino"></p></div>
         <div class="full"><label for="nome">Seu nome</label><input type="text" id="nome" autocomplete="name" aria-describedby="e-nome"><p class="msg" id="e-nome"></p></div>
         <div class="full"><label for="obs">Observações (opcional)</label><textarea id="obs"></textarea></div>
       </form>
@@ -398,6 +420,69 @@ const CONFIG = {
 };
 /* ====================================================== */
 
+/* ================= VEÍCULOS: EDITE AQUI =================
+   Marca: "modelos separados por vírgula". A ordem não importa.
+   "Outra" e "Outro / Não listado" entram sozinhos no fim.   */
+const VEICULOS = {
+  Carro: {
+    "Audi": "A1, A3, A4, A5, A6, Q3, Q5, Q7, Q8, TT, e-tron",
+    "BMW": "Série 1, Série 2, Série 3, Série 4, Série 5, X1, X2, X3, X4, X5, X6, Z4, i3, iX",
+    "BYD": "Dolphin, Dolphin Mini, Han, King, Seal, Shark, Song Plus, Song Pro, Tan, Yuan Plus, Yuan Pro",
+    "Caoa Chery": "Arrizo 5, Arrizo 6, Celer, Cielo, Face, iCar, QQ, Tiggo, Tiggo 2, Tiggo 3X, Tiggo 5X, Tiggo 7, Tiggo 8",
+    "Chevrolet": "Agile, Astra, Blazer, Bolt, Captiva, Celta, Classic, Cobalt, Corsa, Cruze, Equinox, Joy, Kadett, Meriva, Montana, Monza, Omega, Onix, Onix Plus, Opala, Prisma, S10, Silverado, Sonic, Spin, Tracker, Trailblazer, Vectra, Zafira",
+    "Citroën": "Aircross, Basalt, Berlingo, C3, C3 Aircross, C3 Picasso, C4, C4 Cactus, C4 Lounge, C4 Pallas, C4 Picasso, C5, Jumper, Jumpy, Xsara Picasso",
+    "Dodge": "Dakota, Durango, Journey",
+    "Fiat": "147, 500, Argo, Brava, Bravo, Cronos, Doblò, Ducato, Elba, Fastback, Fiorino, Freemont, Grand Siena, Idea, Linea, Marea, Mobi, Palio, Palio Weekend, Pulse, Punto, Scudo, Siena, Stilo, Strada, Tempra, Tipo, Titano, Toro, Uno",
+    "Ford": "Bronco Sport, Courier, Del Rey, EcoSport, Edge, Escort, F-1000, F-150, F-250, Fiesta, Focus, Fusion, Ka, Ka Sedan, Maverick, Mondeo, Mustang, Ranger, Territory, Transit, Verona",
+    "GWM": "Haval H6, Haval H9, Ora 03, Poer, Tank 300",
+    "Honda": "Accord, City, City Hatch, Civic, CR-V, Fit, HR-V, WR-V, ZR-V",
+    "Hyundai": "Azera, Creta, Elantra, HB20, HB20S, HB20X, HR, i30, ix35, Kona, Santa Fe, Sonata, Tucson, Veloster, Veracruz",
+    "Iveco": "Daily",
+    "JAC": "E-JS1, iEV40, J2, J3, J5, J6, T40, T5, T50, T6, T60, T8",
+    "Jeep": "Cherokee, Commander, Compass, Gladiator, Grand Cherokee, Renegade, Wrangler",
+    "Kia": "Bongo, Carnival, Cerato, Niro, Optima, Picanto, Rio, Sorento, Soul, Sportage, Stonic",
+    "Land Rover": "Defender, Discovery, Discovery Sport, Freelander, Range Rover, Range Rover Evoque, Range Rover Sport, Range Rover Velar",
+    "Lifan": "320, 530, 620, Foison, X60, X80",
+    "Mercedes-Benz": "Classe A, Classe B, Classe C, Classe E, CLA, GLA, GLB, GLC, GLE, Sprinter, Vito",
+    "Mini": "Clubman, Cooper, Countryman",
+    "Mitsubishi": "ASX, Eclipse Cross, L200, L200 Triton, Lancer, Outlander, Pajero, Pajero Dakar, Pajero Full, Pajero Sport, Pajero TR4",
+    "Nissan": "Frontier, Grand Livina, Kicks, Leaf, Livina, March, Sentra, Tiida, Versa, X-Trail",
+    "Peugeot": "2008, 206, 207, 208, 3008, 306, 307, 308, 408, 5008, Boxer, Expert, Hoggar, Partner",
+    "Ram": "1500, 2500, 3500, Classic, Rampage",
+    "Renault": "Boreal, Captur, Clio, Duster, Fluence, Kangoo, Kardian, Kwid, Logan, Master, Mégane, Oroch, Sandero, Scénic, Stepway, Symbol",
+    "Subaru": "Forester, Impreza, Legacy, Outback, XV",
+    "Suzuki": "Grand Vitara, Jimny, Jimny Sierra, S-Cross, Swift, SX4, Vitara",
+    "Toyota": "Bandeirante, Camry, Corolla, Corolla Cross, Etios, Fielder, Hilux, Hilux SW4, Prius, RAV4, Yaris, Yaris Cross",
+    "Troller": "Pantanal, T4",
+    "Volkswagen": "Amarok, Bora, Brasília, CrossFox, Delivery Express, Fox, Fusca, Gol, Golf, Jetta, Kombi, Logus, Nivus, Parati, Passat, Pointer, Polo, Polo Sedan, Quantum, Santana, Saveiro, SpaceFox, T-Cross, Taos, Tera, Tiguan, Touareg, up!, Virtus, Voyage",
+    "Volvo": "C30, C40, EX30, S60, V40, V60, XC40, XC60, XC90"
+  },
+  Moto: {
+    "Avelloz": "AZ1, AZ160",
+    "Bajaj": "Dominar 160, Dominar 200, Dominar 250, Dominar 400, Pulsar N150",
+    "BMW": "C 400, F 750 GS, F 800 GS, F 850 GS, F 900, G 310 GS, G 310 R, G 650 GS, R 1200 GS, R 1250 GS, R 1300 GS, S 1000 RR, S 1000 XR",
+    "Dafra": "Apache, Citycom, Cruisym, Horizon, Kansas, Maxsym, Next, Riva, Speed, Super 100, Zig",
+    "Ducati": "Diavel, Monster, Multistrada, Panigale, Scrambler",
+    "Haojue": "Chopper Road 150, DK 150, DK 160, DR 160, Lindy 125, Master Ride 150, NK 150",
+    "Harley-Davidson": "Fat Bob, Fat Boy, Heritage, Iron 883, Pan America, Road King, Sportster, Street Glide, Ultra Limited",
+    "Honda": "ADV 150, ADV 160, Africa Twin, Biz 100, Biz 110i, Biz 125, Bros 125, Bros 150, Bros 160, CB 300F Twister, CB 300R, CB 500F, CB 500X, CB 600F Hornet, CB 650R, CB Twister 250, CBR 500R, CBR 600RR, CBR 650R, CBR 1000RR, CBX 200 Strada, CBX 250 Twister, CG 125, CG 125 Fan, CG 150 Fan, CG 150 Titan, CG 160 Cargo, CG 160 Fan, CG 160 Start, CG 160 Titan, Elite 125, Falcon NX4, Lead 110, NC 700X, NC 750X, NX 500, PCX 150, PCX 160, Pop 100, Pop 110i, Sahara 300, SH 150i, SH 300i, Shadow, Tornado XR 250, Transalp, XRE 190, XRE 300",
+    "Kasinski": "Comet 150, Comet 250, CRZ 150, Mirage 150, Mirage 250, Prima 150, Soft, Win 110",
+    "Kawasaki": "Eliminator, Ninja 250, Ninja 300, Ninja 400, Ninja 650, Ninja ZX-10R, Ninja ZX-6R, Versys 300, Versys 650, Versys 1000, Vulcan S, Z300, Z400, Z650, Z750, Z800, Z900, Z1000",
+    "KTM": "200 Duke, 390 Adventure, 390 Duke, 790 Duke, 1290 Super Duke",
+    "Royal Enfield": "Classic 350, Classic 500, Continental GT 650, Himalayan, Hunter 350, Interceptor 650, Meteor 350, Scram 411, Super Meteor 650",
+    "Shineray": "Jef 150, Jet 50, Jet 125, Phoenix 50, Rio 125, SHI 175, Storm 200, Worker 125, XY 50",
+    "Sundown": "Hunter, Max, STX, Web",
+    "Suzuki": "Bandit, Boulevard, Burgman 125, Burgman 400, GSX-R 750, GSX-R 1000, GSX-S 750, GSX-S 1000, Hayabusa, Intruder 125, V-Strom 650, V-Strom 1000, V-Strom 1050, Yes 125",
+    "Traxx": "Fly, Joto, Sky, Star, Work",
+    "Triumph": "Bonneville, Daytona, Rocket 3, Scrambler 400 X, Speed 400, Speed Triple, Street Triple, Tiger 800, Tiger 900, Tiger 1200, Tiger Sport 660, Trident 660",
+    "Yamaha": "Aerox, Crosser 150, Crypton, Drag Star, Factor 125, Factor 150, Factor DX, Fazer 150, Fazer 250, Fluo 125, Fluo ABS, Lander 250, MT-03, MT-07, MT-09, Neo 125, NMAX 160, R1, R15, R3, R6, RD 135, Tenere 250, Tenere 660, Tenere 700, Tenere 1200, TMAX, Tracer 900, TT-R 230, XJ6, XMAX, XT 225, XT 600, XT 660R, XTZ 125, YBR 125"
+  }
+};
+/* Outros nomes que as pessoas digitam na busca de marca */
+const APELIDOS = { "Volkswagen": "vw volks wolks wolkswagen volksvagen", "Chevrolet": "gm chevy", "Mercedes-Benz": "mercedes benz mb", "Caoa Chery": "chery cherry", "Hyundai": "hiunday hundai", "Harley-Davidson": "hd harley", "Mitsubishi": "mitsubich", "Citroën": "citroem", "Peugeot": "pegeot peugeout", "GWM": "haval great wall", "Ram": "dodge ram" };
+const SEM_MARCA = "Outra / Não listada", SEM_MODELO = "Outro / Não listado";
+/* ====================================================== */
+
 const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const wa = t => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 
@@ -417,8 +502,80 @@ nav.onclick = () => abre(false);
 addEventListener("keydown", e => { if (e.key === "Escape") abre(false); });
 
 /* Pedido de reboque */
-const form = $("form"), campos = ["data","hora","modelo","situacao","origem","destino","nome","obs"];
-const val = id => $(id).value.trim(), agendar = () => $("q-agendar").checked;
+const form = $("form"), campos = ["data","hora","marca","modelo","livre","ano","problema","situacao","origem","destino","nome","obs"];
+
+/* Lista pesquisável: só guarda uma opção da lista, nunca texto solto */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const lista = (id, opcoes, fallback, aoEscolher) => {
+  const inp = $(id), ul = $("ls-" + id), c = { valor: "", busca: "" };
+  let itens = [], pos = -1, filtrando = false;
+  const aberto = () => !ul.hidden;
+  const fecha = () => { ul.hidden = true; pos = -1; filtrando = false; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); };
+  const marca = n => {
+    pos = n;
+    [...ul.querySelectorAll("[role=option]")].forEach((li, i) => { li.classList.toggle("on", i === n); if (i === n) { inp.setAttribute("aria-activedescendant", li.id);
+      if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight; } });
+    if (n < 0) inp.removeAttribute("aria-activedescendant");
+  };
+  const abre = () => {
+    if (inp.disabled) return;
+    const q = filtrando ? norm(inp.value) : "", junto = q.replace(/ /g, "");
+    const nota = o => { const n = norm(o), t = n + " " + norm(APELIDOS[o] || ""); return n.startsWith(q) ? 0 : (" " + t).includes(" " + q) ? 1 : t.includes(q) || t.replace(/ /g, "").includes(junto) ? 2 : 3; };
+    const achou = q ? opcoes().map(o => [nota(o), o]).filter(x => x[0] < 3).sort((a, b) => a[0] - b[0]).map(x => x[1]) : opcoes();
+    itens = [...achou, fallback];
+    ul.textContent = "";
+    if (!achou.length) { const li = document.createElement("li"); li.className = "nada"; li.setAttribute("role", "presentation"); li.textContent = "Nada encontrado. Confira a escrita ou escolha:"; ul.append(li); }
+    itens.forEach((o, i) => { const li = document.createElement("li"); li.id = `${id}-op${i}`; li.setAttribute("role", "option"); li.setAttribute("aria-selected", o === c.valor); li.textContent = o; li.onclick = () => escolhe(o, true); ul.append(li); });
+    ul.hidden = false; inp.setAttribute("aria-expanded", "true"); ul.scrollTop = 0;
+    marca(q ? (achou.length ? 0 : -1) : itens.indexOf(c.valor));
+  };
+  const escolhe = (o, toque) => {
+    if (o === fallback && filtrando) c.busca = inp.value.trim(); else if (o !== fallback) c.busca = "";
+    const mudouValor = o !== c.valor;
+    c.valor = o; inp.value = o; fecha(); erro(id, "");
+    if (mudouValor) aoEscolher();
+    if (toque && matchMedia("(pointer:coarse)").matches) inp.blur(); // fecha o teclado do celular
+  };
+  /* Ao sair: aceita só o que bate com a lista; senão volta à última escolha */
+  c.confirma = () => {
+    if (inp.disabled) return;
+    const q = norm(inp.value), usou = filtrando;
+    if (!usou) return fecha();
+    const igual = [...opcoes(), fallback].find(o => norm(o) === q);
+    if (igual) return escolhe(igual);
+    const tinha = c.valor;
+    if (!q) { c.valor = ""; fecha(); if (tinha) aoEscolher(); return; }
+    inp.value = tinha; fecha();
+    if (!tinha) erro(id, "Escolha uma opção da lista.");
+  };
+  c.poe = v => { c.valor = [...opcoes(), fallback].includes(v) ? v : ""; inp.value = c.valor; c.busca = ""; fecha(); };
+  inp.addEventListener("click", () => { if (!aberto()) { inp.select(); abre(); if (innerWidth <= 820) inp.closest(".cb").parentNode.scrollIntoView({ block: "start" }); } });
+  inp.addEventListener("input", () => { filtrando = true; abre(); });
+  inp.addEventListener("blur", c.confirma);
+  inp.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+    const n = itens.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!aberto()) return abre(); marca(e.key === "ArrowDown" ? (pos + 1) % n : (pos <= 0 ? n : pos) - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); if (aberto()) { if (pos >= 0) escolhe(itens[pos]); } else abre(); }
+    else if (e.key === "Escape" && aberto()) { inp.value = c.valor; fecha(); }
+  });
+  ul.addEventListener("mousedown", e => e.preventDefault()); // não tira o foco do campo
+  document.addEventListener("pointerdown", e => { if (aberto() && !inp.closest(".cb").contains(e.target)) c.confirma(); });
+  return c;
+};
+const ordena = l => l.sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+const tipo = () => $("t-moto").checked ? "Moto" : "Carro";
+const marcas = () => ordena(Object.keys(VEICULOS[tipo()]));
+const modelos = () => ordena((VEICULOS[tipo()][cbMarca.valor] || "").split(",").map(s => s.trim()).filter(Boolean));
+const cbMarca = lista("marca", marcas, SEM_MARCA, () => { cbModelo.poe(""); erro("modelo", ""); livre(cbMarca); mudou(); });
+const cbModelo = lista("modelo", modelos, SEM_MODELO, () => { livre(cbModelo); mudou(); });
+/* Campo de texto de quem não achou o veículo; aproveita o que já foi digitado na busca */
+const semLista = () => cbMarca.valor === SEM_MARCA || cbModelo.valor === SEM_MODELO;
+const livre = c => { $("livre").value = semLista() ? c.busca : ""; erro("livre", ""); };
+let tipoAtual;
+const outroProblema = () => "outro" in $("situacao").selectedOptions[0].dataset;
+
+const val = id => id === "marca" ? cbMarca.valor : id === "modelo" ? cbModelo.valor : $(id).value.trim(), agendar = () => $("q-agendar").checked;
 const noLocal = () => "local" in $("situacao").selectedOptions[0].dataset; // socorro no local não tem destino
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 $("data").min = hoje();
@@ -427,29 +584,46 @@ const texto = () => {
   const L = [noLocal() ? "Olá! Preciso de socorro no local." : "Olá! Preciso de um guincho."], add = (r, v) => v && L.push(`${r}: ${v}`);
   L.push("");
   add("Quando", agendar() ? [val("data").split("-").reverse().join("/"), val("hora")].filter(Boolean).join(" às ") || "agendar" : "agora");
-  add("Veículo", ($("t-moto").checked ? "Moto" : "Carro") + (val("modelo") ? `, ${val("modelo")}` : ""));
-  add("Situação", $("situacao").value);
+  add("Tipo", tipo());
+  if (val("marca") === SEM_MARCA) add("Marca e modelo (fora da lista)", val("livre"));
+  else { add("Marca", val("marca")); if (val("modelo") === SEM_MODELO) add("Modelo (fora da lista)", val("livre")); else add("Modelo", val("modelo")); }
+  add("Ano", val("ano"));
+  add("Situação", outroProblema() ? "Outro problema" : $("situacao").value);
+  if (outroProblema()) add("Problema", val("problema"));
   add("Está em", val("origem")); if (!noLocal()) add("Vai para", val("destino")); add("Nome", val("nome")); add("Obs.", val("obs"));
   return L.join("\n");
 };
-const guarda = () => { try { sessionStorage.setItem("pedido", JSON.stringify({ q: agendar(), m: $("t-moto").checked, c: campos.map(i => $(i).value) })); } catch {} };
-const pinta = () => { all(".ag").forEach(e => e.hidden = !agendar()); $("c-destino").hidden = noLocal(); $("previa").textContent = texto(); };
-const mudou = () => { pinta(); guarda(); $("feito").hidden = true; };
+const guarda = () => { try { sessionStorage.setItem("pedido2", JSON.stringify({ q: agendar(), m: $("t-moto").checked, c: campos.map(val) })); } catch {} };
+const pinta = () => { all(".ag").forEach(e => e.hidden = !agendar()); $("c-destino").hidden = noLocal();
+  $("l-destino").textContent = outroProblema() ? "Para onde vai (se precisar de reboque)" : "Para onde vai";
+  $("c-problema").hidden = !outroProblema();
+  $("modelo").disabled = !cbMarca.valor; $("modelo").placeholder = cbMarca.valor ? "Digite ou escolha" : "Escolha a marca primeiro";
+  $("c-modelo").hidden = cbMarca.valor === SEM_MARCA; $("c-livre").hidden = !semLista();
+  $("l-livre").textContent = cbMarca.valor === SEM_MARCA ? "Qual é a marca e o modelo?" : "Qual é o modelo?";
+  $("previa").textContent = texto(); };
+const mudou = () => {
+  if (tipo() !== tipoAtual) { tipoAtual = tipo(); cbMarca.poe(""); cbModelo.poe(""); ["marca","modelo"].forEach(i => erro(i, "")); livre(cbMarca); }
+  if (!outroProblema()) erro("problema", ""); else erro("destino", "");
+  pinta(); guarda(); $("feito").hidden = true; };
 const erro = (id, t) => { $("e-" + id).textContent = t; $(id).setAttribute("aria-invalid", !!t); };
 
-try { const s = JSON.parse(sessionStorage.getItem("pedido"));
-  if (s) { $("q-agendar").checked = s.q; $("t-moto").checked = s.m; campos.forEach((i, n) => { if (s.c[n] != null) $(i).value = s.c[n]; }); } } catch {}
+try { const s = JSON.parse(sessionStorage.getItem("pedido2"));
+  if (s) { $("q-agendar").checked = s.q; $("t-moto").checked = s.m; campos.forEach((i, n) => { const v = s.c[n]; if (v == null) return; if (i === "marca") cbMarca.poe(v); else if (i === "modelo") cbModelo.poe(v); else $(i).value = v; }); } } catch {}
+tipoAtual = tipo();
 pinta();
 
+$("ano").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
 form.addEventListener("input", e => { if ($("e-" + e.target.id)) erro(e.target.id, ""); mudou(); });
 form.addEventListener("submit", e => {
   e.preventDefault();
-  const r = { modelo: "Informe o modelo do veículo.", origem: "Informe onde o veículo está.", destino: "Informe para onde ele vai.", nome: "Informe seu nome.", data: "Escolha o dia.", hora: "Escolha o horário." };
+  cbMarca.confirma(); cbModelo.confirma();
+  const r = { marca: "Escolha a marca na lista.", modelo: "Escolha o modelo na lista.", livre: "Escreva qual é o veículo.", problema: "Conte qual é o problema.", origem: "Informe onde o veículo está.", destino: "Informe para onde ele vai.", nome: "Informe seu nome.", data: "Escolha o dia.", hora: "Escolha o horário." };
   let primeiro;
-  for (const id of ["data","hora","modelo","origem","destino","nome"]) {
-    let t = (id === "data" || id === "hora") && !agendar() || id === "destino" && noLocal() ? "" : val(id) ? "" : r[id];
+  for (const id of ["data","hora","marca","modelo","livre","ano","problema","origem","destino","nome"]) {
+    let t = (id === "data" || id === "hora") && !agendar() || id === "destino" && (noLocal() || outroProblema()) || id === "modelo" && (!val("marca") || val("marca") === SEM_MARCA) || id === "livre" && !semLista() || id === "problema" && !outroProblema() || id === "ano" ? "" : val(id) ? "" : r[id];
     if (id === "data" && agendar() && val("data") && val("data") < hoje()) t = "Escolha hoje ou um dia futuro.";
     if (id === "hora" && agendar() && val("hora") && val("data") === hoje() && val("hora") < new Date().toTimeString().slice(0,5)) t = "Esse horário já passou.";
+    if (id === "ano" && val("ano") && !(/^\d{4}$/.test(val("ano")) && +val("ano") >= 1930 && +val("ano") <= new Date().getFullYear() + 1)) t = "Confira o ano, com 4 dígitos.";
     erro(id, t); if (t && !primeiro) primeiro = $(id);
   }
   if (primeiro) return primeiro.focus();
