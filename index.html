@@ -283,6 +283,26 @@ textarea{min-height:84px;resize:vertical}
   </div>
 </section>
 
+<!-- ============ FOTOS DE SERVIÇOS ============ -->
+<style>
+#fotos{background:var(--soft)}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px;margin-top:32px}
+.fotos img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.fotos figcaption{margin-top:10px;font-weight:600;color:var(--navy);line-height:1.4}
+@media(max-width:560px){.fotos{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+<section id="fotos">
+  <div class="wrap">
+    <h2>Serviços que já fizemos</h2>
+    <div class="fotos">
+      <figure><img loading="lazy" src="assets/servico-moto.jpg" width="1200" height="800" alt="Moto preta presa com cintas azuis sobre o reboque, atrás do carro de apoio"><figcaption>Moto presa com cintas</figcaption></figure>
+      <figure><img loading="lazy" src="assets/servico-picape.jpg" width="1200" height="800" alt="Picape preta com as rodas dianteiras no reboque, à noite, com sinalizador aceso"><figcaption>Picape, em atendimento à noite</figcaption></figure>
+      <figure><img loading="lazy" src="assets/servico-carro.jpg" width="1200" height="800" alt="Carro prata com as rodas dianteiras presas ao reboque em uma rua residencial"><figcaption>Carro retirado em rua residencial</figcaption></figure>
+      <figure><img loading="lazy" src="assets/servico-carro-2.jpg" width="1200" height="800" alt="Carro prata engatado ao reboque e ao carro de apoio, durante o dia"><figcaption>Carro engatado e pronto para o transporte</figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <!-- ============ ÁREA + ESPERA ============ -->
 <style>
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px)}
